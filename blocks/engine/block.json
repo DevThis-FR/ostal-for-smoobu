@@ -1,0 +1,18 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "ostal/engine",
+	"title": "Smoobu booking engine (Ostal)",
+	"category": "widgets",
+	"icon": "admin-site-alt3",
+	"description": "Embeds the official Smoobu booking engine, loaded on click for privacy.",
+	"keywords": [ "smoobu", "booking engine", "iframe" ],
+	"textdomain": "ostal-for-smoobu",
+	"attributes": {
+		"url": { "type": "string", "default": "" },
+		"consent": { "type": "boolean", "default": true }
+	},
+	"supports": { "html": false, "align": [ "wide", "full" ] },
+	"editorScript": "ostal-blocks-editor",
+	"style": "ostal"
+}

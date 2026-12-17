@@ -1,0 +1,545 @@
+/* Ostal for Smoobu — front-end styles. Customize with the CSS variables below. */
+.ostal {
+	--ostal-accent: #2f6f5e;
+	--ostal-accent-contrast: #fff;
+	--ostal-available: #fff;
+	--ostal-booked: #ece7df;
+	--ostal-text: #1f2328;
+	--ostal-muted: color-mix(in srgb, var(--ostal-text) 72%, transparent); /* ≥ 4.5:1 on light backgrounds */
+	--ostal-border: color-mix(in srgb, var(--ostal-text) 14%, transparent);
+	--ostal-range: color-mix(in srgb, var(--ostal-accent) 35%, var(--ostal-available)); /* stay preview, before the departure is chosen */
+	--ostal-error: #b3261e;
+	--ostal-success: #1e6b3a;
+	--ostal-radius: 8px;
+	--ostal-gap: 1.25rem;
+	color: var(--ostal-text);
+	font: inherit;
+	line-height: 1.45;
+	box-sizing: border-box;
+}
+/* Korean: no line break inside a word. */
+.ostal:lang(ko) {
+	word-break: keep-all;
+	overflow-wrap: break-word;
+}
+.ostal *,
+.ostal *::before,
+.ostal *::after {
+	box-sizing: inherit;
+}
+.ostal [hidden] {
+	display: none !important;
+}
+.ostal-title {
+	margin: 0 0 1rem;
+}
+.ostal-layout {
+	display: grid;
+	gap: var(--ostal-gap);
+	grid-template-columns: minmax(0, 1.6fr) minmax(16rem, 1fr);
+	align-items: start;
+}
+@media (max-width: 900px) {
+	.ostal-layout {
+		grid-template-columns: minmax(0, 1fr);
+	}
+}
+
+/* Calendar */
+.ostal-calendar {
+	position: relative;
+	min-height: 18rem;
+}
+.ostal-cal-nav {
+	display: flex;
+	justify-content: space-between;
+	position: absolute;
+	inset: 0 0 auto 0;
+	pointer-events: none;
+	z-index: 1;
+}
+.ostal .ostal-cal-nav button {
+	text-transform: none;
+	letter-spacing: normal;
+	box-shadow: none;
+	padding: 0;
+	pointer-events: auto;
+	/* 44 px touch targets. */
+	width: 2.75rem;
+	height: 2.75rem;
+	border-radius: 50%;
+	border: 1px solid var(--ostal-border);
+	background: var(--ostal-available);
+	color: var(--ostal-text);
+	font-size: 1.25rem;
+	line-height: 1;
+	cursor: pointer;
+}
+.ostal .ostal-cal-nav button:disabled {
+	opacity: .35;
+	cursor: default;
+}
+.ostal-cal-months {
+	display: grid;
+	grid-template-columns: repeat(var(--ostal-cols, 2), minmax(0, 1fr));
+	gap: var(--ostal-gap);
+}
+.ostal-cal-month {
+	width: 100%;
+	border-collapse: separate;
+	border-spacing: 2px;
+	table-layout: fixed;
+	margin: 0;
+}
+.ostal-cal-month caption {
+	font-weight: 600;
+	padding: 0 0 .4rem;
+	line-height: 2.75rem;
+	text-transform: capitalize;
+	min-height: 2.75rem;
+}
+.ostal-cal-month th {
+	font-size: .875rem;
+	font-weight: 500;
+	color: var(--ostal-muted);
+	text-align: center;
+	padding: .2rem 0;
+	text-transform: capitalize;
+	border: 0;
+	background: none;
+}
+.ostal-cal-month td {
+	padding: 0;
+	border: 0;
+	background: none;
+	text-align: center;
+}
+.ostal .ostal-day {
+	/* Themes (Hello Elementor, Elementor kits…) style every button: reset what they set. */
+	text-transform: none;
+	letter-spacing: normal;
+	box-shadow: none;
+	text-decoration: none;
+	transition: none;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	width: 100%;
+	aspect-ratio: 1 / 1;
+	min-height: 2.75rem;
+	padding: 0;
+	margin: 0;
+	border: 1px solid transparent;
+	border-radius: calc(var(--ostal-radius) * .6);
+	background: var(--ostal-available);
+	color: var(--ostal-text);
+	font: inherit;
+	font-size: .9rem;
+	line-height: 1.1;
+	cursor: default;
+	position: relative;
+}
+.ostal button.ostal-day {
+	cursor: pointer;
+}
+.ostal .ostal-day-price {
+	font-size: .62rem;
+	color: var(--ostal-muted);
+	margin-top: .1rem;
+	white-space: nowrap;
+}
+.ostal .ostal-day.is-free {
+	border-color: var(--ostal-border);
+}
+.ostal .ostal-day.is-busy,
+.ostal .ostal-day.is-past {
+	background: var(--ostal-booked);
+	color: var(--ostal-muted);
+}
+.ostal .ostal-day.is-busy .ostal-day-num {
+	text-decoration: line-through;
+	text-decoration-thickness: 1px;
+}
+.ostal .ostal-day.is-past {
+	opacity: .45;
+}
+/* Changeover days: diagonal split (booked half / free half). */
+.ostal .ostal-day.is-checkin {
+	background: linear-gradient(135deg, var(--ostal-booked) 50%, var(--ostal-available) 50%);
+	border-color: var(--ostal-border);
+}
+.ostal .ostal-day.is-checkout {
+	background: linear-gradient(135deg, var(--ostal-available) 50%, var(--ostal-booked) 50%);
+	border-color: var(--ostal-border);
+}
+.ostal .ostal-day.is-unknown {
+	background: var(--ostal-available);
+	opacity: .5;
+}
+.ostal button.ostal-day[aria-disabled="true"] {
+	cursor: not-allowed;
+}
+.ostal button.ostal-day:not([aria-disabled="true"]):hover {
+	border-color: var(--ostal-accent);
+}
+/* The whole stay, arrival to departure, in the accent colour ("Your stay" in the legend). */
+.ostal .ostal-day.is-in-range,
+.ostal .ostal-day.is-start,
+.ostal .ostal-day.is-end {
+	background: var(--ostal-accent);
+	color: var(--ostal-accent-contrast);
+	border-color: var(--ostal-accent);
+}
+/* While the guest is still choosing the departure, the nights in between are a lighter preview. */
+.ostal .is-previewing .ostal-day.is-in-range {
+	background: var(--ostal-range);
+	color: var(--ostal-text);
+	border-color: transparent;
+}
+.ostal .ostal-day.is-in-range .ostal-day-price,
+.ostal .ostal-day.is-start .ostal-day-price,
+.ostal .ostal-day.is-end .ostal-day-price {
+	color: inherit;
+}
+.ostal .ostal-day:focus-visible,
+.ostal button:focus-visible,
+.ostal input:focus-visible,
+.ostal select:focus-visible,
+.ostal textarea:focus-visible {
+	outline: 2px solid var(--ostal-accent);
+	outline-offset: 2px;
+}
+.ostal-cal-footer {
+	display: flex;
+	flex-wrap: wrap;
+	gap: .5rem 1rem;
+	align-items: center;
+	margin-top: .75rem;
+	font-size: .9rem;
+	color: var(--ostal-muted);
+}
+.ostal-cal-footer p {
+	margin: 0;
+}
+/* A text link, whatever the theme does to buttons (Hello Elementor: pink border and pink hover). */
+.ostal button.ostal-cal-clear,
+.ostal button.ostal-cal-clear:hover,
+.ostal button.ostal-cal-clear:focus,
+.ostal button.ostal-cal-clear:active {
+	margin: 0 0 0 auto;
+	display: inline-flex;
+	align-items: center;
+	min-height: 2.75rem;
+	padding: 0;
+	background: none;
+	border: 0;
+	border-radius: 0;
+	box-shadow: none;
+	color: var(--ostal-accent);
+	font: inherit;
+	text-transform: none;
+	letter-spacing: normal;
+	white-space: normal;
+	text-decoration: underline;
+	text-underline-offset: .2em;
+	transition: none;
+	cursor: pointer;
+}
+.ostal button.ostal-cal-clear:hover {
+	text-decoration-thickness: 2px;
+}
+/* Legend: mini day cells with the calendar's own colours. */
+.ostal .ostal-legend {
+	display: flex;
+	flex-wrap: wrap;
+	gap: .4rem 1rem;
+	list-style: none;
+	padding: 0;
+	margin: .75rem 0 0;
+	font-size: .875rem;
+	line-height: 1.2;
+	color: var(--ostal-muted);
+}
+.ostal .ostal-legend li {
+	display: flex;
+	gap: .4rem;
+	align-items: center;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+.ostal .ostal-legend li::before,
+.ostal .ostal-legend li::marker {
+	content: none;
+}
+.ostal .ostal-swatch {
+	flex: none;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	box-sizing: border-box;
+	width: 1.6rem;
+	height: 1.6rem;
+	font-size: .65rem;
+	line-height: 1;
+	color: var(--ostal-text);
+	background: var(--ostal-available);
+	border: 1px solid var(--ostal-border);
+	border-radius: calc(var(--ostal-radius) * .6);
+}
+.ostal .ostal-swatch-busy {
+	background: var(--ostal-booked);
+	border-color: transparent;
+	color: var(--ostal-muted);
+	text-decoration: line-through;
+	text-decoration-thickness: 1px;
+}
+.ostal .ostal-swatch-checkin {
+	background: linear-gradient(135deg, var(--ostal-booked) 50%, var(--ostal-available) 50%);
+}
+.ostal .ostal-swatch-checkout {
+	background: linear-gradient(135deg, var(--ostal-available) 50%, var(--ostal-booked) 50%);
+}
+.ostal .ostal-swatch-selected {
+	background: var(--ostal-accent);
+	border-color: var(--ostal-accent);
+	color: var(--ostal-accent-contrast);
+}
+.ostal-loading,
+.ostal-load-error {
+	color: var(--ostal-muted);
+	padding: 3rem 0;
+	text-align: center;
+}
+
+/* Panel & form */
+.ostal-panel {
+	container-type: inline-size;
+	border: 1px solid var(--ostal-border);
+	border-radius: var(--ostal-radius);
+	padding: var(--ostal-gap);
+	background: var(--ostal-available);
+}
+.ostal-dates,
+.ostal-guests,
+.ostal-row {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: .75rem;
+	margin-bottom: .75rem;
+}
+.ostal-row-3 {
+	grid-template-columns: 1fr 2fr 1fr;
+}
+@media (max-width: 480px) {
+	.ostal-row,
+	.ostal-row-3 {
+		grid-template-columns: minmax(0, 1fr);
+	}
+}
+@container (max-width: 340px) {
+	.ostal-dates,
+	.ostal-row,
+	.ostal-row-3 {
+		grid-template-columns: minmax(0, 1fr);
+	}
+}
+.ostal-field,
+.ostal-date {
+	display: flex;
+	flex-direction: column;
+	gap: .25rem;
+	margin-bottom: .5rem;
+}
+.ostal label {
+	font-size: .9375rem;
+	font-weight: 500;
+}
+.ostal input[type="text"],
+.ostal input[type="email"],
+.ostal input[type="tel"],
+.ostal input[type="date"],
+.ostal select,
+.ostal textarea {
+	width: 100%;
+	min-height: 2.75rem;
+	padding: .5rem .65rem;
+	border: 1px solid var(--ostal-border);
+	border-radius: calc(var(--ostal-radius) * .6);
+	background: var(--ostal-available);
+	color: var(--ostal-text);
+	font: inherit;
+	font-size: max(1rem, 16px); /* iOS zooms into fields under 16 px. */
+}
+.ostal [aria-invalid="true"] {
+	border-color: var(--ostal-error) !important;
+}
+.ostal fieldset {
+	border: 0;
+	padding: 0;
+	margin: 1rem 0 0;
+}
+.ostal legend {
+	font-weight: 600;
+	margin-bottom: .75rem;
+	padding: 0;
+}
+.ostal-quote {
+	margin: .5rem 0 0;
+	padding: .75rem 0;
+	border-top: 1px solid var(--ostal-border);
+	border-bottom: 1px solid var(--ostal-border);
+}
+.ostal-quote p {
+	margin: 0;
+}
+.ostal-hint {
+	color: var(--ostal-muted);
+	font-size: .9rem;
+}
+.ostal-hint.is-busy::before {
+	content: "";
+	display: inline-block;
+	width: .8em;
+	height: .8em;
+	margin-right: .5em;
+	border: 2px solid currentColor;
+	border-right-color: transparent;
+	border-radius: 50%;
+	vertical-align: -.1em;
+	animation: ostal-spin .8s linear infinite;
+}
+@keyframes ostal-spin {
+	to {
+		transform: rotate(360deg);
+	}
+}
+@media (prefers-reduced-motion: reduce) {
+	.ostal-hint.is-busy::before {
+		animation: none;
+	}
+}
+.ostal-unavailable {
+	color: var(--ostal-error);
+}
+.ostal-quote-lines {
+	display: grid;
+	grid-template-columns: 1fr auto;
+	gap: .3rem 1rem;
+	margin: 0;
+	font-size: .9rem;
+}
+.ostal-quote-lines dt {
+	margin: 0;
+	font-weight: 400;
+}
+.ostal-quote-lines dd {
+	margin: 0;
+	text-align: right;
+}
+.ostal-quote-lines .ostal-total-label,
+.ostal-quote-lines .ostal-total {
+	font-weight: 700;
+	font-size: 1.05rem;
+	padding-top: .35rem;
+	border-top: 1px dashed var(--ostal-border);
+}
+.ostal-consent {
+	display: flex;
+	gap: .5rem;
+	align-items: flex-start;
+	margin: .75rem 0;
+	font-size: .85rem;
+}
+.ostal-consent input {
+	margin-top: .2rem;
+}
+.ostal-consent label {
+	font-weight: 400;
+}
+.ostal-hp {
+	position: absolute !important;
+	left: -9999px !important;
+	width: 1px;
+	height: 1px;
+	overflow: hidden;
+}
+.ostal .ostal-submit,
+.ostal .ostal-submit:hover,
+.ostal .ostal-submit:focus {
+	text-decoration: none;
+	box-shadow: none;
+	display: inline-flex;
+	justify-content: center;
+	align-items: center;
+	width: 100%;
+	min-height: 2.9rem;
+	padding: .7rem 1.2rem;
+	border: 1px solid var(--ostal-accent);
+	border-radius: var(--ostal-radius);
+	background: var(--ostal-accent);
+	color: var(--ostal-accent-contrast);
+	font: inherit;
+	font-size: 1rem;
+	line-height: 1.25;
+	font-weight: 600;
+	cursor: pointer;
+}
+.ostal .ostal-submit:disabled {
+	opacity: .7;
+	cursor: progress;
+}
+.ostal-fine-print {
+	font-size: .75rem;
+	color: var(--ostal-muted);
+	margin: .5rem 0 0;
+}
+.ostal-error {
+	color: var(--ostal-error);
+	background: color-mix(in srgb, var(--ostal-error) 8%, transparent);
+	border-radius: calc(var(--ostal-radius) * .6);
+	padding: .6rem .75rem;
+	margin: .5rem 0;
+	font-size: .9rem;
+}
+.ostal-status {
+	padding: 1rem 1.1rem;
+	border-radius: var(--ostal-radius);
+	margin-bottom: var(--ostal-gap);
+	border: 1px solid var(--ostal-border);
+	background: var(--ostal-available);
+}
+.ostal-status.is-confirmed,
+.ostal-status.is-request {
+	border-color: var(--ostal-success);
+	color: var(--ostal-success);
+}
+.ostal-status.is-failed {
+	border-color: var(--ostal-error);
+	color: var(--ostal-error);
+}
+.ostal-admin-notice {
+	padding: .75rem 1rem;
+	border-left: 4px solid #d63638;
+	background: #fcf0f1;
+	color: #1d2327;
+	font-size: .9rem;
+}
+
+/* Smoobu engine */
+.ostal-engine-consent {
+	border: 1px dashed var(--ostal-border);
+	border-radius: var(--ostal-radius);
+	padding: var(--ostal-gap);
+	text-align: center;
+}
+.ostal-engine-consent .ostal-submit {
+	width: auto;
+}
+.ostal-editor-placeholder {
+	border: 1px dashed var(--ostal-border);
+	border-radius: var(--ostal-radius);
+	padding: 1.5rem;
+	text-align: center;
+}
